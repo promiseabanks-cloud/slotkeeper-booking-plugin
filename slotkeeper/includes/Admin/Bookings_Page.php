@@ -93,7 +93,7 @@ class Bookings_Page {
 									<?php endif; ?>
 									<?php foreach ( $slots as $slot ) : ?>
 										<option value="<?php echo esc_attr( $slot['start'] . '|' . $slot['end'] ); ?>">
-											<?php echo esc_html( wp_date( 'D, j M Y g:ia', strtotime( $slot['start'] ) ) ); ?>
+											<?php echo esc_html( wp_date( 'D, j M Y g:ia', \SlotKeeper\Support\Local_Time::timestamp( $slot['start'] ) ) ); ?>
 										</option>
 									<?php endforeach; ?>
 								</select>
@@ -156,7 +156,7 @@ class Bookings_Page {
 					$customer = $customers_repo->find( (int) $booking['customer_id'] );
 					?>
 					<tr>
-						<td><?php echo esc_html( wp_date( 'D, j M Y g:ia', strtotime( $booking['start_datetime'] ) ) ); ?></td>
+						<td><?php echo esc_html( wp_date( 'D, j M Y g:ia', \SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ) ) ); ?></td>
 						<td><?php echo esc_html( $resource['name'] ?? '—' ); ?></td>
 						<td><?php echo esc_html( $customer['name'] ?? '—' ); ?></td>
 						<td><span class="sk-badge sk-badge-<?php echo esc_attr( $this->status_badge_class( $booking['status'] ) ); ?>"><?php echo esc_html( ucfirst( $booking['status'] ) ); ?></span></td>
