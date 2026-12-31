@@ -159,6 +159,13 @@ class Settings_Page {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="sk_min_notice"><?php esc_html_e( 'Minimum notice (minutes)', 'slotkeeper' ); ?></label></th>
+						<td>
+							<input type="number" id="sk_min_notice" name="min_notice_minutes" min="0" step="15" value="<?php echo esc_attr( $settings['min_notice_minutes'] ); ?>">
+							<p class="description"><?php esc_html_e( 'How far ahead a customer must book. 240 means at least four hours from now.', 'slotkeeper' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="sk_manage_page"><?php esc_html_e( 'Manage-booking page', 'slotkeeper' ); ?></label></th>
 						<td>
 							<?php
@@ -287,6 +294,7 @@ class Settings_Page {
 				'google_calendar_sync'      => ! empty( $_POST['google_calendar_sync'] ),
 				'deposit_type'              => $deposit_type,
 				'deposit_value'             => $deposit_value,
+				'min_notice_minutes'        => absint( $_POST['min_notice_minutes'] ?? 0 ),
 				'manage_booking_page_id'    => absint( $_POST['manage_booking_page_id'] ?? 0 ),
 				'delete_data_on_uninstall'  => ! empty( $_POST['delete_data_on_uninstall'] ),
 			)

@@ -183,8 +183,8 @@ class Booking_Rest_Controller {
 		if ( empty( $r['session_start'] ) ) {
 			return '';
 		}
-		$start = strtotime( $r['session_start'] );
-		$end   = ! empty( $r['session_end'] ) ? strtotime( $r['session_end'] ) : null;
+		$start = \SlotKeeper\Support\Local_Time::timestamp( $r['session_start'] );
+		$end   = ! empty( $r['session_end'] ) ? \SlotKeeper\Support\Local_Time::timestamp( $r['session_end'] ) : null;
 		$label = wp_date( 'D j M, g:ia', $start );
 		if ( $end ) {
 			$label .= ' – ' . wp_date( 'g:ia', $end );
@@ -228,6 +228,12 @@ class Booking_Rest_Controller {
 		$from = sanitize_text_field( (string) $request->get_param( 'from' ) ) ?: gmdate( 'Y-m-d' );
 		$to   = sanitize_text_field( (string) $request->get_param( 'to' ) ) ?: gmdate( 'Y-m-d', strtotime( '+14 days' ) );
 
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ) {
+			return new \WP_Error( 'sk_bad_request', __( 'Dates must look like 2027-01-31.', 'slotkeeper' ), array( 'status' => 400 ) );
+		}
+		// A public route: never compute more than two months in one request.
+		$to = min( $to, gmdate( 'Y-m-d', strtotime( $from . ' +62 days' ) ) );
+
 		$slots = $calc->open_slots( (int) $resource['id'], $from, $to, 1 );
 
 		// Group into days for the day-rail UI — the calculator returns a flat list.
@@ -237,14 +243,14 @@ class Booking_Rest_Controller {
 			if ( ! isset( $days[ $date_key ] ) ) {
 				$days[ $date_key ] = array(
 					'date'  => $date_key,
-					'label' => wp_date( 'D j M', strtotime( $slot['start'] ) ),
+					'label' => wp_date( 'D j M', \SlotKeeper\Support\Local_Time::timestamp( $slot['start'] ) ),
 					'slots' => array(),
 				);
 			}
 			$days[ $date_key ]['slots'][] = array(
 				'start' => $slot['start'],
 				'end'   => $slot['end'],
-				'label' => wp_date( 'g:ia', strtotime( $slot['start'] ) ),
+				'label' => wp_date( 'g:ia', \SlotKeeper\Support\Local_Time::timestamp( $slot['start'] ) ),
 			);
 		}
 
@@ -320,6 +326,12 @@ class Booking_Rest_Controller {
 
 		if ( empty( $args['start_datetime'] ) || empty( $args['end_datetime'] ) ) {
 			return new \WP_Error( 'sk_invalid', __( 'Please pick a time before confirming.', 'slotkeeper' ), array( 'status' => 422 ) );
+		}
+
+		// The browser only suggests a time. It has to be one we actually offer.
+		if ( in_array( $resource['type'], array( 'staff', 'table' ), true )
+			&& ! ( new Availability_Calculator() )->is_open_slot( $resource_id, $args['start_datetime'], $args['end_datetime'], $args['seats_booked'] ) ) {
+			return new \WP_Error( 'sk_unavailable', __( 'That time is not available. Please pick another.', 'slotkeeper' ), array( 'status' => 409 ) );
 		}
 
 		$service = new Booking_Service();
@@ -479,13 +491,13 @@ class Booking_Rest_Controller {
 		$when = null;
 		if ( $resource ) {
 			if ( 'rental_item' === $resource['type'] ) {
-				$when = wp_date( 'j M', strtotime( $booking['start_datetime'] ) ) . ' – ' . wp_date( 'j M Y', strtotime( $booking['end_datetime'] ) );
+				$when = wp_date( 'j M', \SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ) ) . ' – ' . wp_date( 'j M Y', \SlotKeeper\Support\Local_Time::timestamp( $booking['end_datetime'] ) );
 			} else {
-				$when = wp_date( 'D, j M Y g:ia', strtotime( $booking['start_datetime'] ) );
+				$when = wp_date( 'D, j M Y g:ia', \SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ) );
 			}
 		}
 
-		$is_past       = strtotime( $booking['end_datetime'] ) < time();
+		$is_past       = \SlotKeeper\Support\Local_Time::timestamp( $booking['end_datetime'] ) < time();
 		$is_cancellable = ! $is_past && in_array( $booking['status'], array( 'pending', 'confirmed' ), true );
 
 		return array(

@@ -4,7 +4,7 @@ Tags: booking, appointments, reservations, rentals, classes
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 8.0
-Stable tag: 0.7.2
+Stable tag: 0.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,13 @@ To enable WhatsApp or Paystack, add the relevant constants to `wp-config.php`
 real key values anywhere).
 
 == Changelog ==
+
+= 0.7.3 =
+* Fixed: booking times were read as UTC, so any site outside UTC showed and emailed the wrong hour.
+* Fixed: the public booking route accepted start and end times that were never offered.
+* Fixed: the public availability route now rejects bad dates and is capped at about two months per request.
+* Added: edit an existing resource. Duration and price now show in the resource list.
+* Added: minimum notice setting (Settings, in minutes, off by default).
 
 = 0.7.2 =
 * Dark theme. A new "Booking widget theme" setting (SlotKeeper > Settings) picks

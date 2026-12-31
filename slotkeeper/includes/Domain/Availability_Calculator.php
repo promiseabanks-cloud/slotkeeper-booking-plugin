@@ -75,6 +75,15 @@ class Availability_Calculator {
 		return $slots;
 	}
 
+	/** Whether start and end are exactly one of the slots offered that day. */
+	public function is_open_slot( int $resource_id, string $start, string $end, int $seats_needed = 1 ): bool {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $start ) ) {
+			return false;
+		}
+		$day = substr( $start, 0, 10 );
+		return in_array( array( 'start' => $start, 'end' => $end ), $this->open_slots( $resource_id, $day, $day, $seats_needed ), true );
+	}
+
 	/**
 	 * Rentals: no discrete slots, just "is this whole range free". A rental
 	 * resource with zero weekly rules is treated as available around the
@@ -221,7 +230,8 @@ class Availability_Calculator {
 
 		$slot_start = new \DateTimeImmutable( "{$day} {$window['start']}", $tz );
 		$window_end = new \DateTimeImmutable( "{$day} {$window['end']}", $tz );
-		$now        = new \DateTimeImmutable( 'now', $tz );
+		$notice     = max( 0, (int) \SlotKeeper\Support\Settings::get( 'min_notice_minutes', 0 ) );
+		$now        = new \DateTimeImmutable( "+{$notice} minutes", $tz );
 
 		$slots = array();
 		$step  = $duration + $buffer;

@@ -76,7 +76,7 @@ class WhatsApp_Channel implements Notification_Channel {
 	/** Builds the 3 approved-template variables from a booking and sends it. */
 	private function send_confirmed_template( string $phone, array $booking, array $customer ) {
 		$tz   = wp_timezone();
-		$ts   = strtotime( $booking['start_datetime'] );
+		$ts   = \SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] );
 		$time = wp_date( get_option( 'time_format' ), $ts, $tz );
 		$date = wp_date( get_option( 'date_format' ), $ts, $tz );
 		$name = $customer['name'] ?? '';

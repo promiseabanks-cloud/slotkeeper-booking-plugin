@@ -39,7 +39,7 @@ class Message_Builder {
 
 		$when = wp_date(
 			get_option( 'date_format' ) . ' ' . get_option( 'time_format' ),
-			strtotime( $booking['start_datetime'] ),
+			\SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ),
 			$tz
 		);
 
@@ -96,7 +96,7 @@ class Message_Builder {
 
 		$when = wp_date(
 			get_option( 'date_format' ) . ' ' . get_option( 'time_format' ),
-			strtotime( $booking['start_datetime'] ),
+			\SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ),
 			wp_timezone()
 		);
 
@@ -151,7 +151,7 @@ class Message_Builder {
 		$customer = ( new Customer_Repository() )->find( (int) $booking['customer_id'] );
 		$when     = wp_date(
 			get_option( 'date_format' ) . ' ' . get_option( 'time_format' ),
-			strtotime( $booking['start_datetime'] ),
+			\SlotKeeper\Support\Local_Time::timestamp( $booking['start_datetime'] ),
 			wp_timezone()
 		);
 

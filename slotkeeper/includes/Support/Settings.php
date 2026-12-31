@@ -62,6 +62,7 @@ class Settings {
 			'google_calendar_sync'   => false, // Add confirmed bookings to Google Calendar — needs a configured service account + calendar id.
 			'deposit_type'           => 'percent', // full|percent|fixed — what to collect at booking time.
 			'deposit_value'          => 50, // percent (1–100) for 'percent', or a major-unit amount for 'fixed'.
+			'min_notice_minutes'     => 0, // Earliest bookable start, counted from now. 0 = no minimum.
 			'manage_booking_page_id' => 0, // WP page containing [slotkeeper_manage_booking] — 0 = not set, no cancel link sent.
 			'admin_whatsapp_number'  => '', // Founder's own number for new-booking alerts — empty = alerts off.
 			'delete_data_on_uninstall' => false,
